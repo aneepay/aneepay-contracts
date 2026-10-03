@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
 
-import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
-import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
-import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
-import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
+import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import { SafeERC20 } from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import { Ownable } from "@openzeppelin/contracts/access/Ownable.sol";
+import { ReentrancyGuard } from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import { Pausable } from "@openzeppelin/contracts/utils/Pausable.sol";
 
 /**
  * @title Polygon Standard Payment
@@ -52,10 +52,7 @@ contract PolygonStandardPayment is Ownable, ReentrancyGuard, Pausable {
      * @param previousRecipient Previous fee collection address
      * @param newRecipient New fee collection address
      */
-    event FeeRecipientUpdated(
-        address indexed previousRecipient,
-        address indexed newRecipient
-    );
+    event FeeRecipientUpdated(address indexed previousRecipient, address indexed newRecipient);
 
     /**
      * @notice Emitted when owner recovers stuck ERC20 tokens
@@ -109,9 +106,7 @@ contract PolygonStandardPayment is Ownable, ReentrancyGuard, Pausable {
      * @return feeAmount Calculated protocol fee (0.5%)
      * @return netAmount Amount remaining after fee deduction
      */
-    function _calculateFee(
-        uint256 amount
-    ) internal pure returns (uint256 feeAmount, uint256 netAmount) {
+    function _calculateFee(uint256 amount) internal pure returns (uint256 feeAmount, uint256 netAmount) {
         feeAmount = (amount * FEE_BASIS_POINTS) / BASIS_POINTS_DIVISOR;
         netAmount = (feeAmount == 0) ? amount : amount - feeAmount;
         return (feeAmount, netAmount);
@@ -133,12 +128,12 @@ contract PolygonStandardPayment is Ownable, ReentrancyGuard, Pausable {
      * @custom:security nonReentrant
      * @custom:security whenNotPaused
      */
-    function processPayment(
-        uint128 operationId,
-        address token,
-        uint256 amount,
-        address recipient
-    ) external whenNotPaused nonReentrant returns (bool) {
+    function processPayment(uint128 operationId, address token, uint256 amount, address recipient)
+        external
+        whenNotPaused
+        nonReentrant
+        returns (bool)
+    {
         if (amount == 0) revert InvalidAmount();
         if (recipient == address(0)) revert InvalidRecipient();
         if (token == address(0)) revert InvalidAddress();
@@ -155,15 +150,7 @@ contract PolygonStandardPayment is Ownable, ReentrancyGuard, Pausable {
 
         paymentToken.safeTransfer(recipient, netAmount);
 
-        emit PaymentProcessed(
-            operationId,
-            msg.sender,
-            recipient,
-            token,
-            amount,
-            feeAmount,
-            netAmount
-        );
+        emit PaymentProcessed(operationId, msg.sender, recipient, token, amount, feeAmount, netAmount);
 
         return true;
     }
@@ -207,7 +194,7 @@ contract PolygonStandardPayment is Ownable, ReentrancyGuard, Pausable {
         uint256 balance = address(this).balance;
         if (balance == 0) revert NoPOLToRecover();
 
-        (bool success, ) = owner().call{value: balance}("");
+        (bool success,) = owner().call{ value: balance }("");
         if (!success) revert ETHTransferFailed();
 
         emit POLRecovered(balance);
@@ -238,9 +225,7 @@ contract PolygonStandardPayment is Ownable, ReentrancyGuard, Pausable {
      * @return feeAmount Calculated protocol fee (0.5%)
      * @return netAmount Amount remaining after fee deduction
      */
-    function calculateAmounts(
-        uint256 amount
-    ) external pure returns (uint256 feeAmount, uint256 netAmount) {
+    function calculateAmounts(uint256 amount) external pure returns (uint256 feeAmount, uint256 netAmount) {
         return _calculateFee(amount);
     }
 
